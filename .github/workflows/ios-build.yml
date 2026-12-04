@@ -20,6 +20,11 @@ jobs:
           xcodebuild -version
           xcodebuild -project SamsaraCam.xcodeproj -scheme SamsaraCam -sdk iphoneos -configuration Debug CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error|warning: unre|BUILD|\*\*" || true
           grep -q "BUILD SUCCEEDED" build.log
+      - name: Print warnings and project
+        if: always()
+        run: |
+          echo "WARNINGS-BEGIN"; grep "warning:" build.log | sed 's/.*Sources\///' | sort -u || true; echo "WARNINGS-END"
+          echo "PROJECT-BEGIN"; tar czf - SamsaraCam.xcodeproj | base64 -b 76; echo "PROJECT-END"
       - name: Upload project and log
         if: always()
         uses: actions/upload-artifact@v4
