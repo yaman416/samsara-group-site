@@ -1,0 +1,30 @@
+name: SamsaraCam iOS build
+on:
+  push:
+    branches: [claude/samsaracam-build]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        run: |
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Build for iPhone (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project SamsaraCam.xcodeproj -scheme SamsaraCam -sdk iphoneos -configuration Debug CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error|warning: unre|BUILD|\*\*" || true
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Upload project and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: samsaracam-project
+          path: |
+            SamsaraCam.xcodeproj
+            build.log
