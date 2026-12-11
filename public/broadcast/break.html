@@ -1,44 +1,219 @@
 <!doctype html><html><head><meta charset="utf-8"><title>SPL Break Screen</title>
-<!-- OBS browser source, 1920 x 1080, full screen. Title follows the match: KICK-OFF SOON, HT, FT.
-     Options: ?fixture=<id>  ?title=Short%20Break  ?rotate=6 (seconds per partner page) -->
-<link rel="stylesheet" href="broadcast.css"></head><body>
-<div class="brk">
-<svg class="sw" viewBox="0 0 1920 1080"><path d="M1460,0 L1920,0 L1920,170 Q1760,50 1460,0Z" fill="#c8102e"/><path d="M1780,0 L1920,0 L1920,120 L1810,90Z" fill="#9e0c22"/><path d="M0,900 Q260,950 560,1080 L0,1080Z" fill="#c8102e"/><path d="M0,1000 Q100,1020 200,1080 L0,1080Z" fill="#9e0c22"/></svg>
-<div class="hdr"><div class="sba"><img src="img/sba.png" alt=""><b>SBA PROPERTY GROUP</b><i>PRESENTS</i></div><img class="crest" src="img/spl-crest.png" alt=""><div class="ssn"><i>SEASON 3</i><b>2026-2027</b></div></div>
-<h1 id="ttl">Samsara <em>Premier League</em></h1>
-<div class="score" id="score" style="display:none">
-  <div class="t"><img id="hl" alt=""><span id="hnm"></span></div>
-  <div class="n" id="num"></div>
-  <div class="t"><img id="al" alt=""><span id="anm"></span></div>
-  <div class="meta" id="meta"></div>
-</div>
-<div class="spons"><small>THANK YOU TO OUR PARTNERS</small><div class="row" id="tiles"></div></div>
-<div class="next" id="next" style="display:none"></div>
+<!-- OBS browser source, 1920 x 1080, full screen. Animated break sequence that rotates through pages:
+       score   : the match score (KICK-OFF SOON, HT, FT, SHORT BREAK follow the match) and Up next
+       table   : live league table with up/down movement since the previous week
+       sponsors: Presented by SBA + Season 3 sponsors
+       partners: government, media, event and photo & video partners
+     Options: ?fixture=<id>  ?title=Short%20Break  ?rotate=12 (seconds per page)
+              ?pages=score,table,sponsors,partners (which pages, in order)  ?page=table (hold one page) -->
+<link rel="stylesheet" href="broadcast.css">
+<style>
+.bk{position:absolute;inset:0;background:#fff url(img/topo.svg);overflow:hidden}
+/* Red header band */
+.band{position:absolute;left:0;right:0;top:0;height:250px;background:var(--red);color:#fff;overflow:hidden}
+.band .cr{position:absolute;left:90px;top:40px;height:170px}
+.band .ttl{position:absolute;left:300px;top:54px;right:700px;height:150px;overflow:hidden}
+.band .ttl .in{position:absolute;left:0;top:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.band .ttl .in.out{transform:translateY(-40px);opacity:0}
+.band .ttl .in.pre{transform:translateY(40px);opacity:0}
+.band .t1{font-weight:600;font-size:24px;letter-spacing:4px;opacity:.9;white-space:nowrap}
+.band .t2{font-weight:800;font-size:96px;line-height:1.05;text-transform:uppercase;white-space:nowrap;letter-spacing:-1px}
+.band .sb{position:absolute;right:90px;top:72px;background:#fff;color:#111;display:flex;align-items:center;gap:18px;padding:14px 24px;font-weight:800;transition:opacity .5s,transform .5s}
+.band .sb.hide{opacity:0;transform:translateX(40px)}
+.band .sb img{height:84px;width:84px;object-fit:contain}
+.band .sb .n{font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
+.band .sb .n i{font-style:normal;color:var(--red);margin:0 6px}
+.band .sb .tag{position:absolute;left:0;top:-32px;background:#111;color:#fff;font-size:18px;letter-spacing:2px;padding:4px 10px}
+
+/* Pages */
+.pg{position:absolute;left:0;right:0;top:250px;bottom:0;opacity:0;visibility:hidden;transition:opacity .45s}
+.pg.on{opacity:1;visibility:visible}
+.pg .a{opacity:0}
+.pg.on .a{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + 150ms)}
+.pg.on .pop{animation:pop2 .55s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i,0) * 70ms + 350ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes pop2{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:none}}
+@keyframes inR{from{opacity:0;transform:translateX(80px)}to{opacity:1;transform:none}}
+.lab{font-weight:700;font-size:20px;letter-spacing:5px;color:#888;text-align:center;text-transform:uppercase}
+
+/* Score page */
+.sc .card{position:absolute;left:300px;right:300px;top:110px;height:440px;background:#fff;border:2px solid #e3e3e8;border-top:10px solid var(--red);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 40px}
+.sc .t{display:flex;flex-direction:column;align-items:center;gap:18px;font-weight:700;font-size:32px;text-align:center;line-height:1.15}
+.sc .t img{height:190px;width:190px;object-fit:contain}
+.pg.on .sc-h{animation:inL .7s cubic-bezier(.2,.8,.2,1) .25s both}
+.pg.on .sc-a{animation:inR .7s cubic-bezier(.2,.8,.2,1) .25s both}
+.sc .n{font-weight:800;font-size:200px;line-height:1;display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.sc .n i{font-style:normal;color:var(--red);margin:0 30px;font-size:150px}
+.sc .n.v{font-size:120px;color:var(--red)}
+.sc .n b{display:inline-block;font-weight:800}
+.pg.on .sc .n b{animation:pop2 .6s cubic-bezier(.2,.9,.3,1.4) both}
+.pg.on .sc .n b:first-child{animation-delay:.6s}.pg.on .sc .n b:last-child{animation-delay:.8s}
+.sc .meta{position:absolute;left:0;right:0;top:590px}
+.sc .next{position:absolute;left:0;right:0;top:680px;text-align:center;font-weight:700;font-size:30px;letter-spacing:1px;text-transform:uppercase}
+.sc .next span{background:var(--red);color:#fff;padding:6px 16px;margin-right:16px;letter-spacing:3px}
+
+/* Table page */
+.tb .cols{position:absolute;left:90px;right:90px;top:40px;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,100px);gap:20px 36px}
+.tb .c{display:grid;grid-template-columns:72px 84px 1fr 80px 92px;align-items:center;height:100px;border:2px solid #e8e8ec;background:#fff;font-weight:700;font-size:28px}
+.tb .c .p{text-align:center;font-weight:800;font-size:32px;line-height:1}
+.tb .c .p i{display:block;font-style:normal;font-size:15px;font-weight:800;margin-top:4px;letter-spacing:0}
+.tb .up{color:#1a9a4a}.tb .dn{color:var(--red)}.tb .eq{color:#bbb}
+.tb .c img{height:66px;width:66px;object-fit:contain}
+.tb .c .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}
+.tb .c .gd{text-align:center;font-size:21px;color:#777;font-weight:600;font-variant-numeric:tabular-nums}
+.tb .c .pt{background:#111;color:#fff;height:100%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:38px;font-variant-numeric:tabular-nums}
+.tb .c.on{border-color:var(--red)}.tb .c.on .pt{background:var(--red)}
+.tb .hd{position:absolute;top:8px;font-weight:700;font-size:14px;letter-spacing:2px;color:#999}
+
+/* Sponsors page */
+.sp .prs{position:absolute;left:0;right:0;top:40px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.sp .big{width:560px;height:190px;background:#fff;border:2px solid #e3e3e8;border-top:8px solid var(--red);display:flex;align-items:center;justify-content:center;padding:20px}
+.sp .big img{max-width:100%;max-height:150px;object-fit:contain}
+.sp .sup{position:absolute;left:0;right:0;top:330px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.sp .grid{display:grid;grid-template-columns:repeat(5,300px);grid-auto-rows:170px;gap:22px}
+.sp .tile{background:#fff;border:2px solid #e3e3e8;display:flex;align-items:center;justify-content:center;padding:18px}
+.sp .tile img{max-width:100%;max-height:124px;object-fit:contain}
+.sp .tile.dk{background:#000;border-color:#000;padding:6px}.sp .tile.dk img{max-height:156px}
+.sp .tile .nm{font-weight:700;font-size:22px;text-align:center}
+
+/* Partners page */
+.pt2 .row{position:absolute;left:0;right:0;top:150px;display:flex;justify-content:center;gap:30px}
+.pt2 .tile{width:310px;height:420px;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:40px 20px 0}
+.pt2 .tile .lg{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.pt2 .tile img{max-width:240px;max-height:230px;object-fit:contain}
+.pt2 .tile .k{width:calc(100% + 40px);background:var(--red);color:#fff;text-align:center;font-weight:700;font-size:19px;letter-spacing:2.5px;padding:16px 0;text-transform:uppercase}
+.pt2 .thanks{position:absolute;left:0;right:0;top:650px}
+</style></head><body>
+<div class="bk">
+  <div class="band">
+    <img class="cr" src="img/spl-crest.png" alt="">
+    <div class="ttl"><div class="in" id="ttl"><div class="t1" id="t1">SAMSARA PREMIER LEAGUE</div><div class="t2" id="t2">Season 3</div></div></div>
+    <div class="sb hide" id="sb"><span class="tag" id="sbt">HT</span><img id="sbh" alt=""><span class="n" id="sbn"></span><img id="sba" alt=""></div>
+  </div>
+
+  <div class="pg sc" id="pg-score">
+    <div class="card a" style="--i:0">
+      <div class="t sc-h"><img id="hl" alt=""><span id="hnm"></span></div>
+      <div class="n" id="num"></div>
+      <div class="t sc-a"><img id="al" alt=""><span id="anm"></span></div>
+    </div>
+    <div class="lab meta a" style="--i:4" id="meta"></div>
+    <div class="next a" style="--i:6;display:none" id="next"></div>
+  </div>
+
+  <div class="pg tb" id="pg-table"><div class="cols" id="cols"></div></div>
+
+  <div class="pg sp" id="pg-sponsors">
+    <div class="prs"><div class="lab a" style="--i:0">Presented by</div><div class="big pop" style="--i:0"><img src="img/sba.png" alt=""></div></div>
+    <div class="sup"><div class="lab a" style="--i:2">Proudly supported by</div><div class="grid" id="grid"></div></div>
+  </div>
+
+  <div class="pg pt2" id="pg-partners">
+    <div class="row" id="prow"></div>
+    <div class="lab thanks a" style="--i:7">Thank you to all our sponsors and partners</div>
+  </div>
 </div>
 <script src="live.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
-// Partner wall: pages of 5 that rotate.
-var per=5,page=0,pages=Math.ceil(PARTNERS.length/per),rot=+(Live.param('rotate')||6)*1000;
-function drawTiles(){var s=PARTNERS.slice(page*per,page*per+per);
-  $('tiles').innerHTML=s.map(function(p){return '<div class="tile'+(p.dark?' dk':'')+'">'+partnerHtml(p)+'</div>'}).join('')}
-drawTiles();
-setInterval(function(){$('tiles').style.opacity=0;setTimeout(function(){page=(page+1)%pages;drawTiles();$('tiles').style.opacity=1},500)},rot);
+var esc=Live.esc;
 
-var custom=Live.param('title');
-function title(t){var w=t.split(' ');var last=w.pop();$('ttl').innerHTML=(w.length?Live.esc(w.join(' '))+' ':'')+'<em>'+Live.esc(last)+'</em>'}
+// Sponsors: the Season 3 list in live.js up to the venue partner, without SBA (shown as Presented by).
+var SPONS=[];for(var i=0;i<PARTNERS.length;i++){var p=PARTNERS[i];if(p.g&&p.g!=='PARTNERS')break;if(p.f!=='sba.png')SPONS.push(p)}
+$('grid').innerHTML=SPONS.map(function(p,i){return '<div class="tile pop'+(p.dark?' dk':'')+'" style="--i:'+(i+3)+'">'+(p.f?'<img src="sponsors/'+p.f+'" alt="">':'<span class="nm">'+esc(p.n)+'</span>')+'</div>'}).join('');
+
+// Partners band (same set and labels as the sponsor strip on posts).
+var PARTS=[['sportrec','Government partner'],['fanvoice','Media partner'],['avyukt','Media partner'],['saharsh','Event partner'],['katha','Photo &amp; video partner']];
+$('prow').innerHTML=PARTS.map(function(p,i){return '<div class="tile a" style="--i:'+(i+1)+'"><div class="lg"><img src="partners/'+p[0]+'-white.png" alt=""'+(p[0]==='sportrec'?' style="width:200px"':'')+'></div><div class="k">'+p[1]+'</div></div>'}).join('');
+
+// Page rotation.
+var ALL=['score','table','sponsors','partners'];
+var want=(Live.param('pages')||ALL.join(',')).split(',').filter(function(x){return ALL.indexOf(x)>=0});
+var hold=Live.param('page');if(hold&&ALL.indexOf(hold)>=0)want=[hold];
+var rot=+(Live.param('rotate')||12)*1000;
+var data=null,table=null,cur=-1,custom=Live.param('title');
+
+function avail(){return want.filter(function(p){
+  if(p==='score')return !!(data&&data.fixture);
+  if(p==='table')return !!(table&&table.length);
+  return true})}
+function setTitle(a,b){
+  var el=$('ttl');if($('t1').textContent===a&&$('t2').textContent===b)return;
+  el.classList.add('out');
+  setTimeout(function(){$('t1').textContent=a;$('t2').textContent=b;el.classList.remove('out');el.classList.add('pre');void el.offsetWidth;el.classList.remove('pre')},350);
+}
+function matchTitle(){
+  var l=(data&&data.live)||{period:'pre'};
+  if(custom)return custom;
+  return {pre:'Kick-off Soon',HT:'HT',FT:'FT','1H':'Short Break','2H':'Short Break'}[l.period]||'Short Break';
+}
+function show(name){
+  ALL.forEach(function(n){var el=$('pg-'+n);if(n!==name)el.classList.remove('on')});
+  var el=$('pg-'+name);el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+  var f=data&&data.fixture;
+  if(name==='score')setTitle('SAMSARA PREMIER LEAGUE'+(f&&f.week?'  ·  WEEK '+f.week:''),matchTitle());
+  if(name==='table')setTitle('SEASON 3'+(table&&table[0]&&table[0].week?'  ·  AFTER WEEK '+table[0].week:''),'League Table');
+  if(name==='sponsors')setTitle('SAMSARA PREMIER LEAGUE','Our Sponsors');
+  if(name==='partners')setTitle('SAMSARA PREMIER LEAGUE','Our Partners');
+  $('sb').classList.toggle('hide',name==='score'||!f);
+}
+function advance(){
+  var a=avail();if(!a.length)return;
+  var curName=cur>=0?want[cur]:null,idx=a.indexOf(curName);
+  var nx=a[(idx+1)%a.length];cur=want.indexOf(nx);show(nx);
+}
+setInterval(function(){if(avail().length>1)advance()},rot);
+
+// Score page and the small score in the band.
 Live.on(function(d){
-  var f=d.fixture,l=d.live||{period:'pre',home_score:0,away_score:0};
-  if(custom) title(custom);
-  else if(!f) $('ttl').innerHTML='Samsara <em>Premier League</em>';
-  else title({pre:'Kick-off Soon',HT:'HT',FT:'FT','1H':'Short Break','2H':'Short Break'}[l.period]||'Short Break');
-  if(!f){$('score').style.display='none';$('next').style.display='none';return}
-  $('score').style.display='';
-  $('hl').src=Live.logo(f.home);$('al').src=Live.logo(f.away);$('hnm').textContent=f.home.name;$('anm').textContent=f.away.name;
-  if(l.period==='pre'){$('num').className='n v';$('num').textContent='V';$('meta').textContent=[Live.time(f.played_at),f.venue,'WEEK '+f.week].filter(Boolean).join('  ·  ').toUpperCase()}
-  else{$('num').className='n';$('num').innerHTML=l.home_score+'<i>-</i>'+l.away_score;$('meta').textContent=('WEEK '+f.week+(f.venue?'  ·  '+f.venue:'')).toUpperCase()}
-  var n=d.next;
-  if(n&&n.home&&n.away){$('next').style.display='';$('next').innerHTML='<span>UP NEXT</span>'+Live.esc(Live.time(n.played_at))+' &nbsp;·&nbsp; '+Live.esc(n.home.name)+' v '+Live.esc(n.away.name)}
-  else $('next').style.display='none';
+  var first=!data;data=d;var f=d.fixture,l=d.live||{period:'pre',home_score:0,away_score:0};
+  if(f){
+    $('hl').src=$('sbh').src=Live.logo(f.home);$('al').src=$('sba').src=Live.logo(f.away);
+    $('hnm').textContent=f.home.name;$('anm').textContent=f.away.name;
+    var n=$('num');
+    if(l.period==='pre'){n.className='n v';n.textContent='V';$('meta').textContent=[Live.time(f.played_at),f.venue].filter(Boolean).join('  ·  ').toUpperCase();$('sbn').textContent='V';$('sbt').textContent='KICK-OFF '+Live.time(f.played_at)}
+    else{
+      var h=String(l.home_score),a=String(l.away_score),txt=n.textContent;
+      if(n.className!=='n'||txt!==h+'-'+a){n.className='n';n.innerHTML='<b>'+esc(h)+'</b><i>-</i><b>'+esc(a)+'</b>'}
+      $('meta').textContent=(f.venue||'').toUpperCase();
+      $('sbn').innerHTML=esc(h)+'<i>-</i>'+esc(a);$('sbt').textContent=l.period==='HT'||l.period==='FT'?l.period:'LIVE';
+    }
+    var x=d.next;
+    if(x&&x.home&&x.away){$('next').style.display='';$('next').innerHTML='<span>UP NEXT</span>'+esc(Live.time(x.played_at))+' &nbsp;·&nbsp; '+esc(x.home.name)+' v '+esc(x.away.name)}
+    else $('next').style.display='none';
+    if(want[cur]==='score')setTitle('SAMSARA PREMIER LEAGUE'+(f.week?'  ·  WEEK '+f.week:''),matchTitle());
+    if(table)drawTable(false);
+  }
+  if(first){loadTable();}
+  if(cur<0||avail().indexOf(want[cur])<0)advance();
 });
+
+// League table: refreshed every minute, so a saved result moves the table during the day.
+// Season: the on-stream match's season, otherwise the active season.
+function seasonId(){
+  var sid=data&&data.fixture&&data.fixture.season_id;
+  if(sid)return Promise.resolve(sid);
+  return fetch('/api/public/seasons',{cache:'no-store'}).then(function(r){return r.ok?r.json():[]})
+    .then(function(ss){var a=(ss||[]).filter(function(x){return x.is_active})[0]||(ss||[])[0];return a?a.id:null});
+}
+function loadTable(){
+  seasonId().then(function(sid){if(!sid)return null;return fetch('/api/public/league-table?season_id='+encodeURIComponent(sid),{cache:'no-store'})})
+    .then(function(r){return r&&r.ok?r.json():null})
+    .then(function(t){if(Array.isArray(t)&&t.length){table=t.slice(0,12);drawTable(true);if(cur<0)advance()}})
+    .catch(function(){})
+    .finally(function(){setTimeout(loadTable,60000)});
+}
+var tsig='';
+function drawTable(){
+  var f=data&&data.fixture,on=f?[f.home.name,f.away.name]:[];
+  var s=JSON.stringify(table)+on.join();if(s===tsig)return;tsig=s;
+  $('cols').innerHTML=table.map(function(r,i){
+    var pos=i+1,mv=r.prev_position?r.prev_position-pos:0;
+    var m=mv>0?'<i class="up">&#9650;'+mv+'</i>':mv<0?'<i class="dn">&#9660;'+(-mv)+'</i>':'<i class="eq">&ndash;</i>';
+    var gd=r.goal_diff>0?'+'+r.goal_diff:String(r.goal_diff);
+    var nm=String(r.club_name).replace('Queanbeyan Nepalese United FC','Queanbeyan Nepalese Utd');
+    return '<div class="c a'+(on.indexOf(r.club_name)>=0?' on':'')+'" style="--i:'+i+'"><span class="p">'+pos+m+'</span><img src="'+Live.logo({logo:r.logo_url})+'" alt=""><span class="nm">'+esc(nm)+'</span><span class="gd">'+esc(gd)+'</span><span class="pt">'+r.points+'</span></div>';
+  }).join('');
+}
 </script></body></html>
