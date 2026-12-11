@@ -1,13 +1,22 @@
 /* SPL Season 3 broadcast overlays: Direction A, clean white Season 3 template. 1920 x 1080. */
-/* One clean family everywhere: Inter. (Old names kept as aliases so the rules below still apply.) */
-@font-face{font-family:Inter;src:url(fonts/Inter-Medium.otf);font-weight:500}
-@font-face{font-family:Inter;src:url(fonts/Inter-SemiBold.otf);font-weight:600}
-@font-face{font-family:Inter;src:url(fonts/Inter-Bold.otf);font-weight:700}
-@font-face{font-family:Inter;src:url(fonts/Inter-ExtraBold.otf);font-weight:800}
-@font-face{font-family:Osw;src:url(fonts/Inter-SemiBold.otf);font-weight:500}
-@font-face{font-family:Osw;src:url(fonts/Inter-Bold.otf);font-weight:700}
-@font-face{font-family:Anton;src:url(fonts/Inter-ExtraBold.otf)}
-@font-face{font-family:Spray;src:url(fonts/Inter-ExtraBold.otf)}
+/* Font standard from 11 Dec 2026: Kanit. Headlines, scores and the clock use Kanit Black/ExtraBold Italic;
+   names and labels use Kanit SemiBold/Bold upright. Old family names are aliases so earlier rules still apply. */
+@font-face{font-family:Kanit;src:url(fonts/Kanit-Medium.ttf);font-weight:500}
+@font-face{font-family:Kanit;src:url(fonts/Kanit-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Kanit;src:url(fonts/Kanit-Bold.ttf);font-weight:700}
+@font-face{font-family:Kanit;src:url(fonts/Kanit-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:Kanit;src:url(fonts/Kanit-Black.ttf);font-weight:900}
+@font-face{font-family:Kanit;src:url(fonts/Kanit-BoldItalic.ttf);font-weight:700;font-style:italic}
+@font-face{font-family:Kanit;src:url(fonts/Kanit-ExtraBoldItalic.ttf);font-weight:800;font-style:italic}
+@font-face{font-family:Kanit;src:url(fonts/Kanit-BlackItalic.ttf);font-weight:900;font-style:italic}
+@font-face{font-family:Inter;src:url(fonts/Kanit-Medium.ttf);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/Kanit-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/Kanit-Bold.ttf);font-weight:700}
+@font-face{font-family:Inter;src:url(fonts/Kanit-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:Osw;src:url(fonts/Kanit-SemiBold.ttf);font-weight:500}
+@font-face{font-family:Osw;src:url(fonts/Kanit-Bold.ttf);font-weight:700}
+@font-face{font-family:Anton;src:url(fonts/Kanit-BlackItalic.ttf)}
+@font-face{font-family:Spray;src:url(fonts/Kanit-BlackItalic.ttf)}
 :root{--red:#c8102e;--dred:#9e0c22;--ink:#111}
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow:hidden;background:transparent}
@@ -159,3 +168,16 @@ body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .brk.now .fx .m img{height:58px;width:58px;object-fit:contain;flex:none}
 .brk.now .fx .m i{font-style:normal;color:var(--red);text-align:center;font-size:22px}
 .brk.now .fx.n4{gap:8px}.brk.now .fx.n4 .m{height:66px;font-size:26px}.brk.now .fx.n4 .m img{height:46px;width:46px}
+
+/* v5: Kanit (11 Dec 2026) */
+body{font-family:Kanit,system-ui,sans-serif}
+.bug .clk small{font-family:Kanit}
+.bug .sc,.bug .clk,.goalpop b,.brk .score .n,.bugmini .s{font-family:Kanit;font-weight:900;font-style:italic}
+.bug .sc b{font-weight:900}
+.bug .team{font-weight:600}
+.brk h1,.lt .tx b{font-style:italic;font-weight:900}
+.brk .hdr .sba i,.brk .hdr .ssn i{font-family:Kanit;font-style:italic;font-weight:900}
+.lt2{font-family:Kanit}
+.bug .sc{font-size:40px}.bug .clk.solo{font-size:32px}.bug .team{font-weight:700}
+.brk .score .n i{margin:0 .22em}
+.bugmini .s{letter-spacing:4px}
