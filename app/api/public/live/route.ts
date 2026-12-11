@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
       supabaseAdmin.from("results").select("home_score, away_score").eq("fixture_id", fixtureId).maybeSingle(),
     ]);
     if (f.data) {
-      fixture = { id: f.data.id, week: f.data.week, venue: f.data.venue, played_at: f.data.played_at, home: club(f.data.home as never), away: club(f.data.away as never) };
+      fixture = { id: f.data.id, season_id: f.data.season_id, week: f.data.week, venue: f.data.venue, played_at: f.data.played_at, home: club(f.data.home as never), away: club(f.data.away as never) };
       live = l.data ?? null;
       // Once the result is saved, the saved score wins (it may correct the live one).
       if (f.data.status === "completed" && res.data) {
