@@ -19,11 +19,25 @@ export async function GET(req: NextRequest) {
       .single(),
     supabaseAdmin
       .from("cards")
-      .select("id, player_name, card_type, minute, reason")
+      .select("id, player_id, team_id, player_name, card_type, minute")
       .eq("fixture_id", id)
       .order("minute"),
   ]);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 404 });
-  return NextResponse.json({ ...data, cards: cards ?? [] });
+
+  // Cards have no club column: the side comes from the player's club, with team_id as a fallback.
+  const playerIds = [...new Set((cards ?? []).map(c => c.player_id).filter((x): x is string => !!x))];
+  const { data: players } = playerIds.length
+    ? await supabaseAdmin.from("players").select("id, club_id").in("id", playerIds)
+    : { data: [] as { id: string; club_id: string }[] };
+  const clubOf = new Map((players ?? []).map(p => [p.id as string, p.club_id as string]));
+
+  return NextResponse.json({
+    ...data,
+    cards: (cards ?? []).map(c => ({
+      id: c.id, player_name: c.player_name, card_type: c.card_type, minute: c.minute,
+      club_id: (c.player_id ? clubOf.get(c.player_id) : null) ?? c.team_id ?? null,
+    })),
+  });
 }
