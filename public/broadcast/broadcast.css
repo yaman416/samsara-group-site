@@ -159,3 +159,24 @@ body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .brk.now .fx .m img{height:58px;width:58px;object-fit:contain;flex:none}
 .brk.now .fx .m i{font-style:normal;color:var(--red);text-align:center;font-size:22px}
 .brk.now .fx.n4{gap:8px}.brk.now .fx.n4 .m{height:66px;font-size:26px}.brk.now .fx.n4 .m img{height:46px;width:46px}
+
+/* Pop-up info panel on the scoreboard (top right): league table, top scorers, earlier today */
+.pnl{right:48px;top:40px;width:430px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.pnl.hide{transform:translateX(40px)!important}
+.pnl h3{background:var(--ink);color:#fff;font-size:17px;letter-spacing:2px;font-weight:800;padding:12px 18px;display:flex;justify-content:space-between}
+.pnl h3 span{color:#ff8a9a}
+.pnl .hd,.pnl .r{display:grid;grid-template-columns:34px 38px 1fr 44px 50px 50px;align-items:center;padding:0 16px;column-gap:6px}
+.pnl .hd{font-size:13px;color:#888;font-weight:700;letter-spacing:1px;height:30px;border-bottom:1px solid #eee}
+.pnl .hd .k,.pnl .r .k,.pnl .r .p{text-align:center}
+.pnl .r{height:42px;font-size:19px;font-weight:600;border-bottom:1px solid #f0f0f0}
+.pnl .r .n{color:#888;font-weight:700}
+.pnl .r .p{font-weight:800}
+.pnl .lg{width:28px;height:28px;object-fit:contain}
+.pnl .r.live{background:#fff3f5;box-shadow:inset 5px 0 0 var(--red)}
+.pnl .s{display:grid;grid-template-columns:34px 38px 1fr 50px;align-items:center;padding:0 16px;height:54px;border-bottom:1px solid #f0f0f0;font-size:20px;font-weight:700;column-gap:6px}
+.pnl .s .n{color:#888}
+.pnl .s small{display:block;font-size:14px;color:#888;font-weight:600}
+.pnl .s .g{background:var(--red);color:#fff;text-align:center;font-weight:800;padding:4px 0}
+.pnl .m{display:grid;grid-template-columns:1fr 34px 76px 34px 1fr;align-items:center;column-gap:10px;padding:0 16px;height:56px;border-bottom:1px solid #f0f0f0;font-size:20px;font-weight:700}
+.pnl .m .h{text-align:right}
+.pnl .m b{background:var(--ink);color:#fff;text-align:center;padding:3px 0;font-weight:800}
